@@ -229,9 +229,9 @@ function price(){
 }
 function cartLink(){
  const fi=val('font'),q=Math.max(1,Math.min(99,parseInt($('qty').value)||1));
- const options={'Size':SIZES[val('size')].v,'Front Plate':FRONTS[val('front')].v,'Back Plate':BACKS[val('back')].v,'Font':FONTS[fi].v,'Input your ID Lettering and/or Numbering Here':cleanText()};
+ const options={'Size':SIZES[val('size')].v,'Front Plate':FRONTS[val('front')].v,'Back Plate':BACKS[val('back')].v,'Font':FONTS[fi].v,'Input your ID Lettering and/or Numbering Here':cleanText()+(Math.abs(lhIn()-1.5)>1e-6?` (letter height ${lhIn().toFixed(2)}")`:'')};
  const cart={gotoCheckout:false,products:[{id:PRODUCT_ID,quantity:q,options}]};
- const notes=[];if(Math.abs(lhIn()-1.5)>1e-6)notes.push(`${cleanText()} letter height: ${lhIn().toFixed(2)}"`);
+ const notes=[];
  if(fi===8&&$('customNote').value.trim())notes.push('Custom font: '+$('customNote').value.trim());
  if(notes.length)cart.profile={orderComments:notes.join('\n')};
  return STORE+'#!/~/cart/create='+encodeURIComponent(JSON.stringify(cart));

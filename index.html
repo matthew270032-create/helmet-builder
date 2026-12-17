@@ -80,6 +80,9 @@ fieldset{border:0;margin:0 0 22px;padding:0}
 .note{font-size:14px;color:var(--mute);margin:12px 0 0}
 .cut{margin-top:10px;width:100%;height:40px;border:1px solid var(--ink);border-radius:3px;background:#fff;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
 #out{display:none;margin-top:10px;font-size:14px;color:var(--mute)}
+.hrow{display:flex;align-items:center;gap:14px}
+#lh{flex:1;accent-color:var(--ink);height:28px}
+#lhv{font:600 16px Inter,system-ui,sans-serif;min-width:52px;text-align:right}
 </style>
 <form class="buy" id="f" autocomplete="off">
   <h1>Build your Helmet Identifier</h1>
@@ -88,6 +91,9 @@ fieldset{border:0;margin:0 0 22px;padding:0}
   <fieldset><label class="lbl" for="txt">Lettering / Numbering</label>
     <input type="text" id="txt" maxlength="4" value="E25" spellcheck="false" autocapitalize="characters" aria-describedby="warn"></fieldset>
   <div id="warn" role="status"></div>
+
+  <fieldset><label class="lbl" for="lh">Letter height</label>
+    <div class="hrow"><input type="range" id="lh" min="1" max="1.75" step="0.05" value="1.5"><output id="lhv" for="lh">1.50"</output></div></fieldset>
 
   <fieldset><legend class="lbl">Font</legend><div class="opts fonts" id="fonts"></div>
     <textarea id="customNote" rows="2" placeholder="Describe the font you need"></textarea></fieldset>
@@ -151,15 +157,15 @@ function layout(fk,t){
  for(let i=0;i+1<gs.length;i++)offs.push(pair(gs[i],gs[i+1]));
  return {gs,offs,missing};
 }
-function model(n,offSum,lastW,fk,ymin){
+function model(n,offSum,lastW,fk,ymin,s=1){
  const M=LIB.model,Wi=W/100,Hi=H/100;
- let sy=M.height_by_count[Math.min(Math.max(n,1),4)];
+ let sy=M.height_by_count[Math.min(Math.max(n,1),4)]*s;
  const fg=(M.font_gap||{})[fk]||[M.gap_short,M.gap],gap=n<=2?fg[0]:fg[1];
  const A=(offSum+lastW)/100,G=gap*(n-1),fit=side=>(Wi-2*side-G)/A;
  let sx=Math.min(sy,fit(M.target_side));
  const hmax=sy,minH=M.min_height||1.5,floorW=M.floor_width||0.5;
  if(sx<M.min_width*sy){if(fit(M.min_side)>=M.min_width*sy)sx=M.min_width*sy;else{sx=fit(M.min_side);sy=sx/M.min_width;
-  const fl=Math.min(minH,hmax);if(sy<fl)sy=sx>=floorW*fl?fl:sx/floorW}} // (Matt, Dec 17) wide words hold 1.5" tall, width squeezes below 85% (not under 50%)
+  const fl=Math.min(minH*s,hmax);if(sy<fl)sy=sx>=floorW*fl?fl:sx/floorW}} // (Matt, Dec 17) wide words hold 1.5" tall, width squeezes below 85% (not under 50%)
  const tm=M.tail_margin??0.125,vmax=Math.min(Hi-2*M.v_margin,(Hi/2-tm)/(0.5-ymin));if(sy>vmax){sx*=vmax/sy;sy=vmax} // (Matt, Dec 17) bodies centred, tail hangs below
  return {sx,sy,gap};
 }
@@ -167,7 +173,7 @@ function lettering(f,t){
  if(!f.k)return {real:false,missing:[]};
  const L=layout(f.k,t);if(!L.gs.length)return {real:true,svg:'',missing:[]};
  const n=L.gs.length,ymin=Math.min(0,...L.gs.map(g=>g.yb/100));
- const {sx,sy,gap}=model(n,L.offs.reduce((a,b)=>a+b,0),L.gs[n-1].w,f.k,ymin);
+ const {sx,sy,gap}=model(n,L.offs.reduce((a,b)=>a+b,0),L.gs[n-1].w,f.k,ymin,letterScale(n));
  let x=0;const xs=L.gs.map((g,i)=>{const v=x;if(i<L.offs.length)x+=L.offs[i]*sx+gap*100;return v});
  const total=x+L.gs[n-1].w*sx,ox=(W-total)/2,by=H/2+sy*50;
  const inner=L.gs.map((g,i)=>g.ph
@@ -190,6 +196,8 @@ function buildControls(){
 const backFill=b=>b.k==='flat'?b.c:b.k==='metal'?'url(#metal)':'url(#refl)';
 const holeMask=`<rect width="${W}" height="${H}" rx="${R}" fill="#fff"/>${HOLES.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${HR}" fill="#000"/>`).join('')}`;
 const defs=b=>`<defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ea3a9"/><stop offset=".45" stop-color="#f1f3f5"/><stop offset=".55" stop-color="#c3c7cc"/><stop offset="1" stop-color="#8d9298"/></linearGradient><linearGradient id="refl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${b.c}"/><stop offset=".42" stop-color="${b.c}"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset=".58" stop-color="${b.c}"/><stop offset="1" stop-color="${b.c}"/></linearGradient><pattern id="prism" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H8V8" fill="none" stroke="#fff" stroke-opacity=".18"/></pattern><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><mask id="holes">${holeMask}</mask><mask id="cut">${holeMask}<g id="mtxt"></g></mask></defs>`;
+const lhIn=()=>{const v=parseFloat($('lh').value);return isFinite(v)?Math.min(1.75,Math.max(1,v)):1.5};
+const letterScale=n=>lhIn()/LIB.model.height_by_count[Math.min(Math.max(n,1),4)];
 const cleanText=()=>($('txt').value||'').toUpperCase().replace(/[^A-Z0-9\-]/g,'').slice(0,4);
 
 async function draw(){
@@ -223,7 +231,9 @@ function cartLink(){
  const fi=val('font'),q=Math.max(1,Math.min(99,parseInt($('qty').value)||1));
  const options={'Size':SIZES[val('size')].v,'Front Plate':FRONTS[val('front')].v,'Back Plate':BACKS[val('back')].v,'Font':FONTS[fi].v,'Input your ID Lettering and/or Numbering Here':cleanText()};
  const cart={gotoCheckout:false,products:[{id:PRODUCT_ID,quantity:q,options}]};
- if(fi===8&&$('customNote').value.trim())cart.profile={orderComments:'Custom font: '+$('customNote').value.trim()};
+ const notes=[];if(Math.abs(lhIn()-1.5)>1e-6)notes.push(`${cleanText()} letter height: ${lhIn().toFixed(2)}"`);
+ if(fi===8&&$('customNote').value.trim())notes.push('Custom font: '+$('customNote').value.trim());
+ if(notes.length)cart.profile={orderComments:notes.join('\n')};
  return STORE+'#!/~/cart/create='+encodeURIComponent(JSON.stringify(cart));
 }
 function updateGo(){
@@ -233,7 +243,7 @@ function updateGo(){
 }
 const syncNote=()=>{$('customNote').style.display=val('font')===8?'block':'none'};
 $('f').addEventListener('submit',e=>e.preventDefault());
-$('f').addEventListener('input',e=>{if(e.target.id==='qty')price();else if(e.target.id==='customNote')updateGo();else draw();syncNote()});
+$('f').addEventListener('input',e=>{if(e.target.id==='lh')$('lhv').textContent=lhIn().toFixed(2)+'"';if(e.target.id==='qty')price();else if(e.target.id==='customNote')updateGo();else draw();syncNote()});
 $('f').addEventListener('change',syncNote);
 $('minus').addEventListener('click',()=>{$('qty').value=Math.max(1,(+$('qty').value||1)-1);price()});
 $('plus').addEventListener('click',()=>{$('qty').value=Math.min(99,(+$('qty').value||1)+1);price()});

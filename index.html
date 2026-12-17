@@ -157,8 +157,10 @@ function model(n,offSum,lastW,fk,ymin){
  const fg=(M.font_gap||{})[fk]||[M.gap_short,M.gap],gap=n<=2?fg[0]:fg[1];
  const A=(offSum+lastW)/100,G=gap*(n-1),fit=side=>(Wi-2*side-G)/A;
  let sx=Math.min(sy,fit(M.target_side));
- if(sx<M.min_width*sy){if(fit(M.min_side)>=M.min_width*sy)sx=M.min_width*sy;else{sx=fit(M.min_side);sy=sx/M.min_width}}
- const vmax=(Hi-2*M.v_margin)/(1-ymin);if(sy>vmax){sx*=vmax/sy;sy=vmax}
+ const hmax=sy,minH=M.min_height||1.5,floorW=M.floor_width||0.5;
+ if(sx<M.min_width*sy){if(fit(M.min_side)>=M.min_width*sy)sx=M.min_width*sy;else{sx=fit(M.min_side);sy=sx/M.min_width;
+  const fl=Math.min(minH,hmax);if(sy<fl)sy=sx>=floorW*fl?fl:sx/floorW}} // (Matt, Dec 17) wide words hold 1.5" tall, width squeezes below 85% (not under 50%)
+ const tm=M.tail_margin??0.125,vmax=Math.min(Hi-2*M.v_margin,(Hi/2-tm)/(0.5-ymin));if(sy>vmax){sx*=vmax/sy;sy=vmax} // (Matt, Dec 17) bodies centred, tail hangs below
  return {sx,sy,gap};
 }
 function lettering(f,t){
@@ -167,7 +169,7 @@ function lettering(f,t){
  const n=L.gs.length,ymin=Math.min(0,...L.gs.map(g=>g.yb/100));
  const {sx,sy,gap}=model(n,L.offs.reduce((a,b)=>a+b,0),L.gs[n-1].w,f.k,ymin);
  let x=0;const xs=L.gs.map((g,i)=>{const v=x;if(i<L.offs.length)x+=L.offs[i]*sx+gap*100;return v});
- const total=x+L.gs[n-1].w*sx,ox=(W-total)/2,by=H/2+sy*50*(1+ymin);
+ const total=x+L.gs[n-1].w*sx,ox=(W-total)/2,by=H/2+sy*50;
  const inner=L.gs.map((g,i)=>g.ph
   ?`<g transform="translate(${(ox+xs[i]).toFixed(3)} ${by.toFixed(3)}) scale(${sx} ${sy})"><rect x="4" y="-96" width="52" height="92" rx="6" fill="none" stroke="#000" stroke-width="4" stroke-dasharray="12 8"/><text x="30" y="-32" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="45">${esc(g.ch)}</text></g>`
   :`<path transform="translate(${(ox+xs[i]).toFixed(3)} ${by.toFixed(3)}) scale(${sx.toFixed(5)} ${sy.toFixed(5)})" d="${g.d}"/>`).join('');

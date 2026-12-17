@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helmet identifier builder</title>
+<meta name="description" content="Design a custom metal fire helmet identifier and add it to your cart at Fire Dept Fabrication.">
+<meta name="claude:search" content="A prototype product configurator for custom metal fire helmet identifiers. Shoppers pick a size, front plate, back plate color or reflective tape, and font, type up to four letters or numbers, and see a live render of the plate with crew pricing. Similar to a custom product builder or live preview tool on a web store.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Stint+Ultra+Expanded&family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#121212);--ink:light-dark(#171717,#f1efea);--mute:light-dark(#5c5852,#a9a49b);--card:light-dark(#ffffff,#1d1d1d);--line:light-dark(#ddd6cc,#333);--red:#b3121b;--gold:#e0a526}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#151515;color:#f1efea;border-bottom:4px solid var(--red)}
+header .in{max-width:1240px;margin:auto;padding:14px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header b{font-size:18px;letter-spacing:.01em}
+header small{color:#bdb7ad}
+</style>
+<header><div class="in"><b>Fire Dept Fabrication</b><small>Helmet identifier builder</small></div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:24px 20px 48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:16px;background:radial-gradient(ellipse at 50% 40%,#3a3a3a,#161616 70%);border-radius:14px;padding:28px 20px 18px;color:#eee}
+@media(max-width:860px){.stage{position:static}}
+.stage h1{font-size:clamp(30px,4vw,44px);color:#fff}
+.stage p{margin:6px 0 0;color:#c8c2b8;font-size:15px}
+#plate{width:100%;height:auto;display:block;margin:22px auto 10px;max-width:560px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55))}
+.cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:#c8c2b8}
+.cap span b{color:#fff;font-weight:600}
+#warn{display:none;margin:12px 0 0;padding:10px 12px;border-radius:8px;background:rgba(224,165,38,.16);border:1px solid #e0a526;color:#f6e2b4;font-size:14px}
+</style>
+<main>
+<section class="stage" aria-label="Live preview">
+  <h1>Build your helmet identifier</h1>
+  <p>Drawn at true size from our shop fonts: 3.75" × 2.5" with mounting holes. We still send a final render before cutting.</p>
+  <svg id="plate" viewBox="-6 -6 387 262" role="img" aria-label="Preview of your helmet identifier"></svg>
+  <div class="cap"><span id="capSize"></span><span id="capFont"></span></div>
+  <p id="warn" role="status"></p>
+</section>
+
+<style>
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend,label.l{font-weight:600;margin-bottom:8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px}
+.chips input:checked+label{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.chips input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+.sw{width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.25);flex:none}
+.chips label em{font-style:normal;color:var(--mute);font-size:13px}
+.font label{padding-inline:14px}
+.font label svg{flex:none}
+.font label small{font:13px Archivo,sans-serif;color:var(--mute)}
+input[type=text],textarea,input[type=number]{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+#txt{font-size:28px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+#customNote{display:none;margin-top:10px}
+</style>
+<form id="f" autocomplete="off">
+  <fieldset><label class="l" for="txt">Lettering or numbers (up to 4)</label>
+    <input type="text" id="txt" maxlength="4" value="E25" spellcheck="false" autocapitalize="characters">
+    <div class="hint">Letters, numbers and dashes. Example: E25, T76, BC4.</div></fieldset>
+
+  <fieldset><legend>Font</legend><div class="chips font" id="fonts"></div>
+    <textarea id="customNote" rows="2" placeholder="Describe your font or attach it after ordering"></textarea></fieldset>
+
+  <fieldset><legend>Front plate</legend><div class="chips" id="fronts"></div></fieldset>
+
+  <fieldset><legend>Back plate (shows through the lettering)</legend><div class="chips" id="backs"></div></fieldset>
+
+  <fieldset><legend>Size</legend><div class="chips" id="sizes"></div></fieldset>
+
+<style>
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.qty input{width:80px;text-align:center}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.tiers div{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;line-height:1.3}
+.tiers div b{display:block;font-size:14px}
+.tiers .on{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:20px;padding-top:16px;gap:12px;flex-wrap:wrap}
+.total b{font-size:34px;font-weight:800}
+.total span{color:var(--mute);font-size:14px}
+.btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btns button{min-height:48px;padding:0 20px;border-radius:10px;font:600 16px Archivo,sans-serif;cursor:pointer;border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+.btns .go{background:var(--red);border:1.5px solid var(--red);color:#fff;flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;font:600 16px Archivo,sans-serif;text-decoration:none}
+.btns .go[aria-disabled=true]{opacity:.5;pointer-events:none}
+#out{display:none;margin-top:14px;background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid var(--gold);border-radius:10px;padding:12px 14px;font-size:14px;white-space:pre-line}
+</style>
+  <fieldset><label class="l" for="qty">Sets</label>
+    <div class="qty"><button type="button" id="minus" aria-label="One fewer set">−</button><input type="number" id="qty" min="1" max="99" value="1"><button type="button" id="plus" aria-label="One more set">+</button></div>
+    <div class="tiers" id="tiers" hidden></div>
+    <div class="hint">Each set gets this lettering. For different lettering per crew member, add each set to the cart separately.</div></fieldset>
+
+  <div class="total"><div><span>Per set</span><br><strong id="each"></strong></div><div style="text-align:end"><span id="save"></span><br><b id="sum"></b></div></div>
+  <div class="btns"><a id="go" class="go" href="https://fdfabrication.company.site/products/Helmet-Identifiers-p625587571" target="_blank" rel="noopener">Add to cart</a></div>
+  <div id="out" role="status"></div>
+</form>
+</main>
+
+<script>
+{
+const FONTS=[
+ {n:'Century Schoolbook (OCFA)',k:'Century Schoolbook',v:'Century Schoolbook (OCFA)'},
+ {n:'Machine BT (OCFA)',k:'Machine BT',v:'Machine BT (OCFA)'},
+ {n:'Clarendon (OCFA)',k:'Clarendon',v:'Clarendon (OCFA)'},
+ {n:'Benguiat Bold (LACo)',k:'Benguiat-Bold',v:'Benguiat-Bold (LACo)'},
+ {n:'IFC Railroad',k:'IFC Railroad',v:'IFC Railroad'},
+ {n:'Modesto Expanded',css:"'Stint Ultra Expanded'",w:400,v:'Modesto Expanded'},
+ {n:'Yearbook',k:'Yearbook',v:'Yearbook'},
+ {n:'Serpentine D Bold',css:"'Audiowide'",w:400,v:'Serpentine D Bold'},
+ {n:'Custom',css:"'Archivo'",w:800,v:'Custom (Add in Order Comments)'}];
+const FRONTS=[{n:'Black powder coat',c:'#1b1b1c',v:'Black Powdercoat'},{n:'White powder coat',c:'#ecebe6',v:'White Powdercoat'}];
+const BACKS=[
+ {n:'Green powder coat',c:'#1f7a3a',k:'flat',v:'Powdercoat Green'},
+ {n:'Red powder coat',c:'#b3121b',k:'flat',v:'Powercoat Red'},
+ {n:'Bare aluminum',c:'#c9ccd0',k:'metal',adj:-5,lbl:'−$5',v:'Bare Aluminum'},
+ {n:'Reflective silver',c:'#dfe3e8',k:'refl',v:'NFPA Rated Reflective Tape (Silver)'},
+ {n:'Reflective green',c:'#2fbf55',k:'refl',v:'NFPA Rated Reflective Tape (Green)'},
+ {n:'Reflective red',c:'#e3242f',k:'refl',v:'NFPA Rated Reflective Tape (Red)'},
+ {n:'Reflective gold',c:'#f0b928',k:'refl',v:'NFPA Rated Reflective Tape (Gold)'}];
+const SIZES=[{n:'Standard 2.5" × 3.75"',adj:0,v:'Standard (2.5"x3.75")'},{n:'Custom size',adj:8,lbl:'+$8',v:'Custom (Add in Order Comments)'}];
+const TIERS=[{min:1,max:999,off:0,n:'',t:''}]; // crew pricing hidden until it is set up in Lightspeed
+// Plate from backer DXF: 3.75 x 2.5 in, 0.2 in corner radius, holes 0.2 in from edges, 0.17 in dia. Units: 0.01 in.
+const W=375,H=250,R=20,HO=20,HR=8.5,MARGIN=18.75;// 3/16 in side border target
+const HOLES=[[HO,HO],[W-HO,HO],[HO,H-HO],[W-HO,H-HO]];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chip=(g,i,label,extra,checked)=>`<input type="radio" name="${g}" id="${g}${i}" value="${i}"${checked?' checked':''}><label for="${g}${i}">${extra||''}${label}</label>`;
+let LIB=null;
+
+// Lay out lettering from the shop's Fusion glyphs. Returns {paths, missing, scale, w}
+// Same model as tagkit.py layout() in the order system (glyphs.json is exported from it):
+// glyphs are 100 units tall; spacing by outline bands; height by character count; 3/16" border, 85% squeeze floor.
+function layout(fk,t){
+ const F=LIB.fonts[fk],M=LIB.model;let parts=[],missing=[],offs=[];
+ const chars=[...t].filter(c=>c!==' ');
+ const gs=chars.map(ch=>{const g=F[ch];if(g)return {...g,ch};missing.push(ch);return {ch,ph:true,w:60,L:Array(M.bands).fill(0),R:Array(M.bands).fill(60)}});
+ const pair=(a,b)=>{let m=null;for(let i=0;i<M.bands;i++)if(a.R[i]!=null&&b.L[i]!=null){const d=a.R[i]-b.L[i];m=m==null?d:Math.max(m,d)}return m==null?a.w:m};
+ for(let i=0;i+1<gs.length;i++)offs.push(pair(gs[i],gs[i+1]));
+ return {gs,offs,missing};
+}
+function model(n,offSum,lastW,fk){
+ // returns sx, sy (inches of letter height per 100 glyph units = inches), gap (inches)
+ const M=LIB.model,Wi=W/100;
+ let sy=M.height_by_count[Math.min(Math.max(n,1),4)];
+ const fg=(M.font_gap||{})[fk]||[M.gap_short,M.gap],gap=n<=2?fg[0]:fg[1],A=(offSum+lastW)/100,G=gap*(n-1);
+ const fit=side=>(Wi-2*side-G)/A;
+ let sx=Math.min(sy,fit(M.target_side));
+ if(sx<M.min_width*sy){if(fit(M.min_side)>=M.min_width*sy)sx=M.min_width*sy;else{sx=fit(M.min_side);sy=sx/M.min_width}}
+ return {sx,sy,gap};
+}
+function lettering(f,t){
+ if(!f.k)return {svg:null,missing:[],sx:1,sy:1,real:false};
+ const L=layout(f.k,t);if(!L.gs.length)return {svg:'',missing:[],sx:1,sy:1,real:true,hIn:0,target:0};
+ const n=L.gs.length,{sx,sy,gap}=model(n,L.offs.reduce((a,b)=>a+b,0),L.gs[n-1].w,f.k);
+ let x=0;const xs=L.gs.map((g,i)=>{const v=x;if(i<L.offs.length)x+=L.offs[i]*sx+gap*100;return v});
+ const total=x+L.gs[n-1].w*sx,ox=(W-total)/2,by=H/2+sy*50;
+ const inner=L.gs.map((g,i)=>g.ph
+  ?`<g transform="translate(${(ox+xs[i]).toFixed(3)} ${by.toFixed(3)}) scale(${sx} ${sy})"><rect x="4" y="-96" width="52" height="92" rx="6" fill="none" stroke="#000" stroke-width="4" stroke-dasharray="12 8"/><text x="30" y="-32" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="45">${esc(g.ch)}</text></g>`
+  :`<path transform="translate(${(ox+xs[i]).toFixed(3)} ${by.toFixed(3)}) scale(${sx.toFixed(5)} ${sy.toFixed(5)})" d="${g.d}"/>`).join('');
+ const target=LIB.model.height_by_count[Math.min(n,4)];
+ return {svg:`<g fill="#000">${inner}</g>`,missing:L.missing,sx,sy,real:true,hIn:sy,target};
+}
+
+function chipArt(f){
+ if(!f.k)return `<span style="font-family:${f.css};font-weight:${f.w};font-size:20px">E25</span>`;
+ const L=layout(f.k,'E25');let x=0;const ps=L.gs.map((g,i)=>{const p=`<path transform="translate(${x} 0)" d="${g.d||''}"/>`;if(i<L.offs.length)x+=L.offs[i]+12;return p}).join('');
+ const w=x+L.gs[L.gs.length-1].w;
+ return `<svg width="${(w/100*22).toFixed(0)}" height="22" viewBox="0 -100 ${w} 100" fill="currentColor" aria-hidden="true">${ps}</svg>`;
+}
+function buildControls(){
+ $('fonts').innerHTML=FONTS.map((f,i)=>chip('font',i,`${chipArt(f)}<small>${esc(f.n)}${f.k?'':' · preview font'}</small>`,'',i===0)).join('');
+ $('fronts').innerHTML=FRONTS.map((f,i)=>chip('front',i,esc(f.n),`<span class="sw" style="background:${f.c}"></span>`,i===0)).join('');
+ $('backs').innerHTML=BACKS.map((b,i)=>chip('back',i,esc(b.n)+(b.lbl?` <em>${b.lbl}</em>`:''),`<span class="sw" style="background:${b.k==='refl'?`linear-gradient(135deg,${b.c},#fff 50%,${b.c})`:b.k==='metal'?'linear-gradient(135deg,#9da2a8,#eef0f2,#9da2a8)':b.c}"></span>`,i===3)).join('');
+ $('sizes').innerHTML=SIZES.map((s,i)=>chip('size',i,esc(s.n)+(s.lbl?` <em>${s.lbl}</em>`:''),'',i===0)).join('');
+ $('tiers').innerHTML=TIERS.map((t,i)=>`<div id="tier${i}"><b>${t.n}</b>${t.t}</div>`).join('');
+}
+const val=g=>+(document.querySelector(`input[name=${g}]:checked`)?.value||0);
+const svg=$('plate');
+const backFill=b=>b.k==='flat'?b.c:b.k==='metal'?'url(#metal)':'url(#refl)';
+const holeMask=`<rect width="${W}" height="${H}" rx="${R}" fill="#fff"/>${HOLES.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${HR}" fill="#000"/>`).join('')}`;
+function defs(b){
+ return `<defs>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ea3a9"/><stop offset=".45" stop-color="#f1f3f5"/><stop offset=".55" stop-color="#c3c7cc"/><stop offset="1" stop-color="#8d9298"/></linearGradient>
+ <linearGradient id="refl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${b.c}"/><stop offset=".42" stop-color="${b.c}"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".58" stop-color="${b.c}"/><stop offset="1" stop-color="${b.c}"/></linearGradient>
+ <pattern id="prism" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H8V8" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1"/></pattern>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+ <mask id="holes">${holeMask}</mask>
+ <mask id="cut">${holeMask}<g id="mtxt"></g></mask>
+ </defs>`;
+}
+let last=null;
+async function draw(){
+ if(!LIB)return;
+ const fi=val('font'),f=FONTS[fi],fr=FRONTS[val('front')],b=BACKS[val('back')],s=SIZES[val('size')];
+ const t=($('txt').value||'').toUpperCase().replace(/[^A-Z0-9\-]/g,'').slice(0,4);
+ svg.innerHTML=defs(b)+
+  `<g mask="url(#holes)"><rect width="${W}" height="${H}" rx="${R}" fill="${backFill(b)}"/>`+
+  (b.k==='refl'?`<rect width="${W}" height="${H}" rx="${R}" fill="url(#prism)"/>`:'')+'</g>'+
+  `<rect width="${W}" height="${H}" rx="${R}" fill="${fr.c}" mask="url(#cut)"/>`+
+  `<rect width="${W}" height="${H}" rx="${R}" fill="${fr.c}" mask="url(#cut)" filter="url(#grain)"/>`+
+  `<rect x=".75" y=".75" width="${W-1.5}" height="${H-1.5}" rx="${R}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.5"/>`+
+  HOLES.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${HR}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1"/>`).join('');
+ let L=lettering(f,t);
+ if(L.real){
+  svg.querySelector('#mtxt').innerHTML=L.svg;
+ }else{
+  try{await document.fonts.load(`${f.w} 100px ${f.css}`)}catch(e){}
+  const m=svg.querySelector('#mtxt');
+  m.innerHTML=`<text id="meas" font-family="${f.css.replace(/"/g,'')}" font-weight="${f.w}" font-size="100">${esc(t||' ')}</text>`;
+  const bb=m.firstChild.getBBox(),k=t?Math.min((W-2*MARGIN)/bb.width,(H-2*(HO+HR+12))/bb.height):1;
+  m.innerHTML=`<text x="${W/2}" y="${(H/2-(bb.y+bb.height/2)*k).toFixed(1)}" text-anchor="middle" font-family="${f.css.replace(/"/g,'')}" font-weight="${f.w}" font-size="${(100*k).toFixed(1)}" fill="#000">${esc(t)}</text>`;
+  L={...L,svg:m.innerHTML};
+ }
+ const msg=[];
+ if(L.missing.length)msg.push(`${[...new Set(L.missing)].join(', ')} ${L.missing.length>1?'aren\'t':'isn\'t'} in our ${f.n.split(' (')[0]} set yet. Pick another font, or order and we'll draw ${L.missing.length>1?'them':'it'} for you.`);
+ if(L.real&&L.hIn<L.target-.005)msg.push(`Lettering set to ${L.hIn.toFixed(2)}" tall so it fits the plate.`);
+ if(!f.k)msg.push('Preview uses a similar font. Your final render uses the real one.');
+ $('warn').textContent=msg.join(' ');$('warn').style.display=msg.length?'block':'none';
+ $('capSize').innerHTML=`<b>${esc(s.n)}</b> · ${esc(fr.n)} on ${esc(b.n.toLowerCase())}`;
+ $('capFont').innerHTML=`Font: <b>${esc(f.n)}</b>${L.real?` · ${L.hIn.toFixed(2)}" tall${L.sx/L.sy<.995?`, ${Math.round(L.sx/L.sy*100)}% width`:''}`:''}`;
+ last={t,f,L};
+ price();updateGo();
+}
+function price(){
+ let q=Math.max(1,Math.min(99,parseInt($('qty').value)||1));
+ const b=BACKS[val('back')],s=SIZES[val('size')];
+ const unit=50+(b.adj||0)+(s.adj||0);
+ const ti=TIERS.findIndex(t=>q>=t.min&&q<=t.max);
+ TIERS.forEach((t,i)=>$('tier'+i).className=i===ti?'on':'');
+ const tier=TIERS[ti];
+ if(tier.off===null){$('each').textContent='Custom quote';$('sum').textContent='Contact us';$('save').textContent=`${q} sets`;return}
+ const each=unit*(1-tier.off);
+ $('each').textContent='$'+each.toFixed(2);
+ $('sum').textContent='$'+(each*q).toFixed(2);
+ $('save').textContent=tier.off?`${q} sets · you save $${(unit*q*tier.off).toFixed(2)}`:`${q} set${q>1?'s':''}`;
+}
+const STORE='https://fdfabrication.company.site/products',PRODUCT_ID=625587571;
+function cartLink(){
+ // Lightspeed pre-filled cart link: same option names and values as the Helmet Identifiers product page
+ const fi=val('font'),f=FONTS[fi],q=Math.max(1,Math.min(99,parseInt($('qty').value)||1));
+ const t=($('txt').value||'').toUpperCase().replace(/[^A-Z0-9\-]/g,'').slice(0,4);
+ const options={'Size':SIZES[val('size')].v,'Front Plate':FRONTS[val('front')].v,'Back Plate':BACKS[val('back')].v,'Font':f.v,'Input your ID Lettering and/or Numbering Here':t};
+ const cart={gotoCheckout:false,products:[{id:PRODUCT_ID,quantity:q,options}]};
+ if(fi===8&&$('customNote').value.trim())cart.profile={orderComments:'Custom font: '+$('customNote').value.trim()};
+ return STORE+'#!/~/cart/create='+encodeURIComponent(JSON.stringify(cart));
+}
+function updateGo(){
+ const t=($('txt').value||'').replace(/[^A-Za-z0-9\-]/g,'');const ok=t.length>0&&!(last&&last.L&&last.L.missing&&last.L.missing.length);
+ const g=$('go');g.href=cartLink();g.setAttribute('aria-disabled',ok?'false':'true');
+ g.textContent=ok?'Add to cart':(t.length?'Pick another font for these letters':'Enter your lettering');
+}
+function summary(){
+ const f=FONTS[val('font')],fr=FRONTS[val('front')],b=BACKS[val('back')],s=SIZES[val('size')];
+ const note=val('font')===8?` (${$('customNote').value||'details to follow'})`:'';
+ return `Helmet Identifiers × ${$('qty').value}\nLettering: ${last.t||'(blank)'}\nFont: ${f.n}${note}\nFront plate: ${fr.n}\nBack plate: ${b.n}\nSize: ${s.n}\nTotal: ${$('sum').textContent}`;
+}
+const syncNote=()=>{$('customNote').style.display=val('font')===8?'block':'none'};
+$('f').addEventListener('input',e=>{if(e.target.id==='qty'){price();updateGo()}else draw();syncNote()});
+$('f').addEventListener('change',syncNote);
+$('minus').addEventListener('click',()=>{$('qty').value=Math.max(1,(+$('qty').value||1)-1);price();updateGo()});
+$('plus').addEventListener('click',()=>{$('qty').value=Math.min(99,(+$('qty').value||1)+1);price();updateGo()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+false&&(()=>{}).call(null,async()=>{
+ const o=$('out');o.style.display='block';
+ if(!last.L.real){o.textContent='Cut files come from your Fusion fonts, so they work for the six fonts in your library.';return}
+ const cut=`<svg xmlns="http://www.w3.org/2000/svg" width="3.75in" height="2.5in" viewBox="0 0 ${W} ${H}">\n<!-- Front plate, ${esc(last.f.n)}, "${esc(last.t)}". 1 unit = 0.01 in. Black = plate outline and holes, red = lettering cut. -->\n<rect width="${W}" height="${H}" rx="${R}" fill="none" stroke="#000" stroke-width="0.5"/>\n${HOLES.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${HR}" fill="none" stroke="#000" stroke-width="0.5"/>`).join('\n')}\n${last.L.svg.replace('fill="#000"','fill="none" stroke="#f00" stroke-width="0.5" vector-effect="non-scaling-stroke"')}\n</svg>`;
+ try{await navigator.clipboard.writeText(cut);o.textContent='Cut file copied, at true size from your Fusion fonts. Paste it into a .svg file and import it into Fusion or your cutting software.'}
+ catch(err){o.textContent='Copying was blocked here. In the live version this file would be saved with each order automatically.'}
+});
+fetch('glyphs.json').then(r=>r.json()).then(j=>{LIB=j;buildControls();syncNote();draw();document.fonts.ready.then(draw)}).catch(()=>{$('warn').style.display='block';$('warn').textContent='Font data failed to load. Reload the page.'});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

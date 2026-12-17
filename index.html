@@ -99,7 +99,6 @@ fieldset{border:0;margin:0 0 22px;padding:0}
 
   <div class="total"><span>Total</span><b id="sum">$50.00</b></div>
   <a id="go" class="go" href="https://fdfabrication.company.site/products/Helmet-Identifiers-p625587571">Add to Bag</a>
-  <p class="note">We email you a final render to approve before anything is cut.</p>
   <!--PRIVATE_CUT-->
 </form>
 </div>
@@ -143,6 +142,37 @@ const val=g=>+(document.querySelector(`input[name=${g}]:checked`)?.value||0);
 const chip=(g,i,label,extra,checked)=>`<input type="radio" name="${g}" id="${g}${i}" value="${i}"${checked?' checked':''}><label for="${g}${i}">${extra||''}${label}</label>`;
 let LIB=null,last=null;
 
+// Smooth outlines for display: curves through the points, real corners kept sharp (Matt, Dec 17)
+function smoothD(d){
+ const out=[];
+ for(const sub of d.split(/(?=M)/)){
+  const nums=sub.replace(/[MLZ]/g,' ').trim().split(/[\s,]+/).map(Number);
+  const P=[];for(let i=0;i+1<nums.length;i+=2)P.push([nums[i],nums[i+1]]);
+  if(P.length>1&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<1e-6)P.pop();
+  const n=P.length;if(n<3){out.push(sub);continue}
+  const len=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const corner=[],tan=[];
+  for(let i=0;i<n;i++){
+   const a=P[(i-1+n)%n],b=P[i],c=P[(i+1)%n];
+   const u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]],lu=Math.hypot(...u)||1,lv=Math.hypot(...v)||1;
+   const cos=(u[0]*v[0]+u[1]*v[1])/(lu*lv);
+   corner[i]=cos<Math.cos(40*Math.PI/180)||Math.max(lu,lv)/Math.min(lu,lv)>4&&cos<Math.cos(12*Math.PI/180);
+   const t=[u[0]/lu+v[0]/lv,u[1]/lu+v[1]/lv],lt=Math.hypot(...t)||1;tan[i]=[t[0]/lt,t[1]/lt];
+  }
+  const f=x=>+x.toFixed(2);
+  let s=`M${f(P[0][0])} ${f(P[0][1])}`;
+  for(let i=0;i<n;i++){
+   const a=P[i],b=P[(i+1)%n],L=len(a,b)/3;
+   if(corner[i]&&corner[(i+1)%n]){s+=`L${f(b[0])} ${f(b[1])}`;continue}
+   const ta=corner[i]?[(b[0]-a[0])/(3*L||1),(b[1]-a[1])/(3*L||1)]:tan[i];
+   const tb=corner[(i+1)%n]?[(b[0]-a[0])/(3*L||1),(b[1]-a[1])/(3*L||1)]:tan[(i+1)%n];
+   s+=`C${f(a[0]+ta[0]*L)} ${f(a[1]+ta[1]*L)} ${f(b[0]-tb[0]*L)} ${f(b[1]-tb[1]*L)} ${f(b[0])} ${f(b[1])}`;
+  }
+  out.push(s+'Z');
+ }
+ return out.join('');
+}
+function smoothLib(j){for(const f in j.fonts)for(const c in j.fonts[f]){const g=j.fonts[f][c];if(g.d)g.d=smoothD(g.d)}return j}
 // Same model as tagkit.py layout() in the order system; glyphs.json is exported from it.
 function layout(fk,t){
  const F=LIB.fonts[fk],M=LIB.model,missing=[],offs=[];
@@ -210,7 +240,7 @@ async function draw(){
   L={...L,svg:m.innerHTML};
  }
  const miss=[...new Set(L.missing)];
- const msg=miss.length?`Our ${esc(f.n.split(' (')[0])} set doesn't have ${miss.join(', ')} yet. Choose another font or contact us.`:!f.k?'Shown in a similar font. Your final render uses the real one.':'';
+ const msg=miss.length?`Our ${esc(f.n.split(' (')[0])} set doesn't have ${miss.join(', ')} yet. Choose another font or contact us.`:!f.k?'Shown in a similar font. Your plate is cut in the real one.':'';
  $('warn').innerHTML=msg;$('warn').style.display=msg?'block':'none';
  last={t,f,L};price();
 }
@@ -245,7 +275,7 @@ if(PRIVATE&&$('cutBtn'))$('cutBtn').addEventListener('click',async()=>{
  const cut=`<svg xmlns="http://www.w3.org/2000/svg" width="3.75in" height="2.5in" viewBox="0 0 ${W} ${H}">\n<rect width="${W}" height="${H}" rx="${R}" fill="none" stroke="#000" stroke-width="0.5"/>\n${HOLES.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${HR}" fill="none" stroke="#000" stroke-width="0.5"/>`).join('\n')}\n${last.L.svg.replace('fill="#000"','fill="none" stroke="#f00" stroke-width="0.5" vector-effect="non-scaling-stroke"')}\n</svg>`;
  try{await navigator.clipboard.writeText(cut);o.textContent='Cut file copied (true size, 1 unit = 0.01 in).'}catch(err){o.textContent='Copying was blocked here.'}
 });
-fetch('glyphs.json').then(r=>r.json()).then(j=>{LIB=j;buildControls();syncNote();draw();document.fonts.ready.then(draw)}).catch(()=>{$('warn').style.display='block';$('warn').textContent='The preview did not load. Please refresh the page.'});
+fetch('glyphs.json').then(r=>r.json()).then(j=>{LIB=smoothLib(j);buildControls();syncNote();draw();document.fonts.ready.then(draw)}).catch(()=>{$('warn').style.display='block';$('warn').textContent='The preview did not load. Please refresh the page.'});
 }
 </script>
 </body>
